@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+issueTrackerURL = "https://github.com/PanSzelescik/proxy-protocol-support/issues"
+license = "MIT"
+
+[[mods]]
+modId = "proxy_protocol_support"
+version="1.0.5"
+#version = "${version}"
+displayName = "Proxy Protocol Support"
+authors = "PanSzelescik"
+description = '''
+Proxy Protocol support for NeoForge servers
+'''
+#logoFile = ""
+
+[[dependencies.proxy_protocol_support]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.proxy_protocol_support]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "proxy_protocol_support.mixins.json"
