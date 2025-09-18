@@ -4,7 +4,6 @@
   "package": "pl.panszelescik.proxy_protocol_support.shared.mixin",
   "compatibilityLevel": "JAVA_8",
   "server": [
-    "ChannelInitializerInvoker",
     "ProxyProtocolAddressSetter",
     "ProxyProtocolImplementation"
   ],

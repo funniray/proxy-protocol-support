@@ -3,7 +3,8 @@ package pl.panszelescik.proxy_protocol_support.shared;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
 import io.netty.handler.codec.haproxy.HAProxyMessageDecoder;
-import pl.panszelescik.proxy_protocol_support.shared.mixin.ChannelInitializerInvoker;
+
+import java.lang.reflect.Method;
 
 /**
  * Initializes HAProxyMessageDecoder and ProxyProtocolHandler
@@ -12,17 +13,28 @@ import pl.panszelescik.proxy_protocol_support.shared.mixin.ChannelInitializerInv
  * @see io.netty.handler.codec.haproxy.HAProxyMessageDecoder
  * @see pl.panszelescik.proxy_protocol_support.shared.ProxyProtocolHandler
  */
-public class ProxyProtocolChannelInitializer extends ChannelInitializer {
+public class ProxyProtocolChannelInitializer extends ChannelInitializer<Channel> {
 
-    private final ChannelInitializerInvoker channelInitializer;
+    private static final Method INIT_CHANNEL_INITIALIZER;
 
-    public ProxyProtocolChannelInitializer(ChannelInitializerInvoker invoker) {
-        this.channelInitializer = invoker;
+    static {
+        try {
+            INIT_CHANNEL_INITIALIZER = ChannelInitializer.class.getDeclaredMethod("initChannel", Channel.class);
+            INIT_CHANNEL_INITIALIZER.setAccessible(true);
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private final ChannelInitializer<?> originalChannelInitializer;
+
+    public ProxyProtocolChannelInitializer(ChannelInitializer<?> originalChannelInitializer) {
+        this.originalChannelInitializer = originalChannelInitializer;
     }
 
     @Override
     protected void initChannel(Channel channel) throws Exception {
-        this.channelInitializer.invokeInitChannel(channel);
+        INIT_CHANNEL_INITIALIZER.invoke(originalChannelInitializer, channel);
 
         if (!ProxyProtocolSupport.enableProxyProtocol) {
             return;
